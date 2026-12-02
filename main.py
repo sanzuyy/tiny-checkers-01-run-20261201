@@ -16,8 +16,8 @@ for s in range(32):
  if f%7<1:m-=1
  if r==0:m+=8 if f in(2,6)else 4 if f==4 else 0
  P[s]=m;c=min(f,7-f)+min(r,7-r);K[s]=3*c-6
-N=[0];TT={};KI=[0]*512;HI=[0]*2048;B=30000
-class A(Exception):pass
+N=[0];TT={};KI=[0]*512;HI=[0]*2048;B=30000;KING=150;MAN=100
+class NodeLimit(Exception):pass
 def n(s):return F[(s&3)*2+((s>>2)&1)]+str((s>>2)+1)
 def pa(p):
  q=p.split();b=w=k=0
@@ -68,13 +68,13 @@ def ev(b,w,k):
  s=0;v=0;m=b
  while m:
   l=m&-m;q=l.bit_length()-1;m^=l
-  if k>>q&1:v+=150;s+=K[q]
-  else:v+=100;s+=P[q]
+  if k>>q&1:v+=KING;s+=K[q]
+  else:v+=MAN;s+=P[q]
  m=w
  while m:
   l=m&-m;q=l.bit_length()-1;m^=l
-  if k>>q&1:v-=150;s-=K[31-q]
-  else:v-=100;s-=P[31-q]
+  if k>>q&1:v-=KING;s-=K[31-q]
+  else:v-=MAN;s-=P[31-q]
  return v+s+v*(24-b.bit_count()-w.bit_count())//96
 def od(b,w,k,e,v,y,t):
  def ky(x):
@@ -88,7 +88,7 @@ def od(b,w,k,e,v,y,t):
  return sorted(v,key=ky,reverse=True)
 def se(b,w,k,e,d,a,z,y,q,g):
  N[0]+=1
- if N[0]>B:raise A
+ if N[0]>B:raise NodeLimit
  if q>=40 or g>=400:return 0
  v,c=ge(b,w,k,e)
  if not v:return -100000+y
@@ -134,7 +134,7 @@ def ch(p,g):
   n0=N[0]
   try:
    _,m=ro(b,w,k,e,d,q,g);B_=m;L=N[0]-n0
-  except A:break
+  except NodeLimit:break
  return ''.join(n(s) for s in B_[0])
 V=os.environ.get('MAKEFUN_ENV_URL')or 1/0
 def po(p,o):
